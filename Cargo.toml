@@ -1,0 +1,50 @@
+[package]
+name = "transmitter"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Share files and text with your phone over the local network"
+license = "MIT"
+authors = ["Nebugodanesser"]
+repository = "https://github.com/Nebugodanesser/Transmitter"
+
+[package.metadata.deb]
+maintainer = "Nebugodanesser <nebugodanesser@users.noreply.github.com>"
+copyright = "2026, Transmitter contributors"
+changelog = "debian/changelog"
+section = "utils"
+priority = "optional"
+depends = "$auto, libgtk-4-1 (>= 4.6), libadwaita-1-0 (>= 1.1), wl-clipboard"
+recommends = "python3-nautilus"
+extended-description = "A small GNOME application that shares files and text with a phone over the local network. The desktop starts a tiny HTTP server and shows a QR code; the phone opens a responsive web page with download, upload, and clipboard actions. No app is needed on the phone."
+assets = [
+  ["target/release/transmitter", "usr/bin/", "755"],
+  ["data/io.github.nebugodanesser.Transmitter.desktop", "usr/share/applications/", "644"],
+  ["data/io.github.nebugodanesser.Transmitter.metainfo.xml", "usr/share/metainfo/", "644"],
+  ["assets/icons/scalable/apps/io.github.nebugodanesser.Transmitter.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+  ["data/nautilus/transmitter.py", "usr/share/nautilus-python/extensions/", "644"],
+  ["data/nautilus/scripts/Send via QR", "usr/share/nautilus/scripts/", "755"],
+  ["locales/en.toml", "usr/share/transmitter/locales/", "644"],
+  ["locales/ru.toml", "usr/share/transmitter/locales/", "644"],
+  ["locales/zh_CN.toml", "usr/share/transmitter/locales/", "644"],
+  ["locales/es.toml", "usr/share/transmitter/locales/", "644"],
+  ["locales/fr.toml", "usr/share/transmitter/locales/", "644"],
+  ["locales/de.toml", "usr/share/transmitter/locales/", "644"],
+]
+
+[build-dependencies]
+glib-build-tools = "0.20"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", features = ["v4_6"] }
+adw = { package = "libadwaita", version = "0.7", features = ["v1_1"] }
+glib = "0.20"
+gio = "0.20"
+cairo-rs = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+tiny_http = "0.12"
+multipart = { version = "0.18", default-features = false, features = ["server"] }
+qrcode = { version = "0.14", default-features = false }
+if-addrs = "0.16"

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nebugodanesser.Transmitter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Transmitter</name>
+  <summary>Share files and text with your phone over the local network</summary>
+  <summary xml:lang="ru">Передавайте файлы и текст на телефон по локальной сети</summary>
+  <summary xml:lang="zh_CN">通过本地网络与手机共享文件和文本</summary>
+  <summary xml:lang="es">Comparte archivos y texto con tu teléfono por la red local</summary>
+  <summary xml:lang="fr">Partagez des fichiers et du texte avec votre téléphone sur le réseau local</summary>
+  <summary xml:lang="de">Dateien und Text über das lokale Netzwerk mit dem Telefon austauschen</summary>
+  <description>
+    <p>
+      Transmitter shares files and text with a phone over the local network.
+      The desktop application starts a tiny HTTP server and shows a QR code.
+      Scan it with the phone camera, and a responsive web page opens with
+      download, upload, and clipboard actions. No app is needed on the phone.
+    </p>
+    <p>
+      Files can be sent in both directions. Downloads from the phone are saved
+      to the XDG Downloads folder; text from the phone goes straight to the
+      desktop clipboard. The page follows the phone's light or dark theme and
+      is available in English, Russian, Simplified Chinese, Spanish, French,
+      and German.
+    </p>
+    <p xml:lang="ru">
+      Transmitter передаёт файлы и текст на телефон по локальной сети.
+      Настольное приложение запускает крошечный HTTP-сервер и показывает
+      QR-код. Отсканируйте его камерой телефона — откроется адаптивная
+      веб-страница со скачиванием, загрузкой и работой с буфером обмена.
+      Устанавливать приложение на телефон не нужно.
+    </p>
+    <p xml:lang="zh_CN">
+      Transmitter 通过本地网络与手机共享文件和文本。桌面应用会启动一个小型
+      HTTP 服务器并显示二维码。用手机相机扫描后，浏览器会打开一个自适应网页，
+      支持下载、上传和剪贴板操作。手机上无需安装任何应用。
+    </p>
+    <p xml:lang="es">
+      Transmitter comparte archivos y texto con un teléfono a través de la red
+      local. La aplicación de escritorio inicia un pequeño servidor HTTP y
+      muestra un código QR. Escanéalo con la cámara del teléfono y se abrirá una
+      página web adaptable con acciones de descarga, carga y portapapeles. No
+      hace falta instalar nada en el teléfono.
+    </p>
+    <p xml:lang="fr">
+      Transmitter partage des fichiers et du texte avec un téléphone sur le
+      réseau local. L'application de bureau démarre un petit serveur HTTP et
+      affiche un code QR. Scannez-le avec l'appareil photo du téléphone pour
+      ouvrir une page web adaptative avec le téléchargement, l'envoi et le
+      presse-papiers. Aucune application n'est nécessaire sur le téléphone.
+    </p>
+    <p xml:lang="de">
+      Transmitter teilt Dateien und Text über das lokale Netzwerk mit einem
+      Telefon. Die Desktop-Anwendung startet einen kleinen HTTP-Server und zeigt
+      einen QR-Code. Scannen Sie ihn mit der Telefonkamera, und eine responsive
+      Webseite mit Herunterladen, Hochladen und Zwischenablage öffnet sich. Auf
+      dem Telefon ist keine App nötig.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/Nebugodanesser/Transmitter</url>
+  <url type="bugtracker">https://github.com/Nebugodanesser/Transmitter/issues</url>
+  <launchable type="desktop-id">io.github.nebugodanesser.Transmitter.desktop</launchable>
+  <provides>
+    <binary>transmitter</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+    <category>Network</category>
+    <category>GNOME</category>
+  </categories>
+  <developer id="io.github.nebugodanesser">
+    <name>Transmitter contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <kudos>
+    <kudo>ModernToolkit</kudo>
+  </kudos>
+  <releases>
+    <release version="1.0.0" date="2026-12-08" type="stable">
+      <description>
+        <p>First release: QR-based local file and text sharing in both directions, a responsive light/dark web page, six interface languages, and Nautilus integration.</p>
+      </description>
+    </release>
+  </releases>
+</component>

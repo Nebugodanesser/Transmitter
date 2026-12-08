@@ -1,0 +1,6 @@
+/target/
+__pycache__/
+*.pyc
+
+# Local working notes, not part of the project.
+/PROGRESS.md

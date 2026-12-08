@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fallback Nautilus script for systems without nautilus-python.
+# GNOME Files passes the selected files as command-line arguments.
+exec transmitter "$@"
