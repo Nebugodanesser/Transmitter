@@ -81,6 +81,8 @@ language_french = "Français"
 language_german = "Deutsch"
 
 group_connection = "连接"
+network_interface = "网络接口"
+network_automatic = "自动"
 server_address = "本地地址"
 server_page = "网页"
 server_open = "在浏览器中打开"

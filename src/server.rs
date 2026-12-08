@@ -87,7 +87,7 @@ pub struct ServerHandle {
 }
 
 impl ServerHandle {
-    pub fn start(model: SharedModel) -> io::Result<Self> {
+    pub fn start(model: SharedModel, network_interface: &str) -> io::Result<Self> {
         let server =
             Server::http("0.0.0.0:0").map_err(|error| io::Error::other(error.to_string()))?;
         let port = server
@@ -97,7 +97,12 @@ impl ServerHandle {
             .ok_or_else(|| io::Error::other("the server did not bind to an IP address"))?;
 
         let token = model::lock(&model).token.clone();
-        let url = format!("http://{}:{}/t/{}/", paths::lan_ipv4(), port, token);
+        let url = format!(
+            "http://{}:{}/t/{}/",
+            paths::lan_ipv4_for(network_interface),
+            port,
+            token
+        );
         model::lock(&model).set_base_url(url.clone());
 
         let state = Arc::new(ServerState {
@@ -999,7 +1004,7 @@ mod tests {
     fn server_serves_the_page_and_receives_text() {
         let dir = temp_dir("text");
         let model = Model::shared("testtoken".into(), dir.clone());
-        let handle = ServerHandle::start(model.clone()).unwrap();
+        let handle = ServerHandle::start(model.clone(), "auto").unwrap();
         let base = format!("/t/testtoken/");
 
         let (status, page) = http_request(handle.port, "GET", &base, None, b"");
@@ -1036,7 +1041,7 @@ mod tests {
     fn server_receives_a_multipart_file() {
         let dir = temp_dir("upload");
         let model = Model::shared("uploadtoken".into(), dir.clone());
-        let handle = ServerHandle::start(model.clone()).unwrap();
+        let handle = ServerHandle::start(model.clone(), "auto").unwrap();
         let boundary = "----transmitter-test";
         let body = format!(
             "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"\r\nContent-Type: text/plain\r\n\r\nhello world\r\n--{boundary}--\r\n"
@@ -1072,7 +1077,7 @@ mod tests {
     fn unknown_token_is_not_served() {
         let dir = temp_dir("token");
         let model = Model::shared("righttoken".into(), dir.clone());
-        let handle = ServerHandle::start(model).unwrap();
+        let handle = ServerHandle::start(model, "auto").unwrap();
         let (status, _) = http_request(handle.port, "GET", "/t/wrongtoken/", None, b"");
         assert_eq!(status, 404);
         handle.stop();

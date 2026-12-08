@@ -56,6 +56,8 @@ pub struct MainWindow {
     settings_group: adw::PreferencesGroup,
     appearance_row: adw::ComboRow,
     language_row: adw::ComboRow,
+    network_row: adw::ComboRow,
+    network_names: RefCell<Vec<String>>,
     connection_group: adw::PreferencesGroup,
     address_row: adw::ActionRow,
     port_row: adw::ActionRow,
@@ -91,7 +93,8 @@ impl MainWindow {
         let downloads_dir =
             paths::ensure_downloads_dir().unwrap_or_else(|_| paths::downloads_dir());
         let model = Model::shared(model::random_token(), downloads_dir);
-        let (server, server_error) = match ServerHandle::start(model.clone()) {
+        let network_interface = settings.network_interface.clone();
+        let (server, server_error) = match ServerHandle::start(model.clone(), &network_interface) {
             Ok(handle) => (Some(handle), None),
             Err(error) => (None, Some(error.to_string())),
         };
@@ -324,7 +327,7 @@ impl MainWindow {
             .transient_for(&window)
             .title(i18n.t("settings"))
             .default_width(480)
-            .default_height(560)
+            .default_height(720)
             .modal(true)
             .build();
         // Keep the window alive between visits. Closing a GtkWindow otherwise
@@ -335,6 +338,10 @@ impl MainWindow {
         let settings_toolbar = gtk::Box::new(gtk::Orientation::Vertical, 0);
         settings_toolbar.append(&settings_header);
         let settings_page = adw::PreferencesPage::new();
+        // AdwPreferencesPage is scrollable. Without vexpand it is allocated only
+        // its natural height, which is a few pixels shorter than its own
+        // content, so a tiny scrollbar appears even in a taller window.
+        settings_page.set_vexpand(true);
 
         let settings_group = adw::PreferencesGroup::new();
         settings_group.set_title(&gtk::glib::markup_escape_text(&i18n.t("group_interface")));
@@ -352,6 +359,28 @@ impl MainWindow {
 
         let connection_group = adw::PreferencesGroup::new();
         connection_group.set_title(&gtk::glib::markup_escape_text(&i18n.t("group_connection")));
+
+        let network_row = adw::ComboRow::new();
+        network_row.add_prefix(&gtk::Image::from_icon_name("network-wired-symbolic"));
+        let mut network_labels = vec![i18n.t("network_automatic")];
+        let mut network_names = vec!["auto".to_string()];
+        for candidate in paths::lan_candidates() {
+            network_labels.push(candidate.label());
+            network_names.push(candidate.name);
+        }
+        let network_selected = network_names
+            .iter()
+            .position(|name| *name == settings.network_interface)
+            .unwrap_or(0) as u32;
+        apply_combo(
+            &network_row,
+            &network_labels
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            network_selected,
+        );
+
         let address_row = adw::ActionRow::new();
         address_row.set_title(&i18n.t("server_address"));
         address_row.set_subtitle(if base_url.is_empty() {
@@ -393,6 +422,7 @@ impl MainWindow {
         page_open_button.set_sensitive(server.is_some());
         page_row.add_suffix(&page_open_button);
 
+        connection_group.add(&network_row);
         connection_group.add(&address_row);
         connection_group.add(&port_row);
         connection_group.add(&page_row);
@@ -416,6 +446,12 @@ impl MainWindow {
 
         settings_toolbar.append(&settings_page);
         settings_window.set_content(Some(&settings_toolbar));
+
+        // Size the window to the page contents instead of guessing a height.
+        // Otherwise the internal AdwPreferencesPage scrolled window is a few
+        // pixels shorter than its content and shows a distracting scrollbar.
+        let (_, natural_height, _, _) = settings_toolbar.measure(gtk::Orientation::Vertical, 480);
+        settings_window.set_default_size(480, (natural_height + 32).clamp(560, 900));
 
         // ----- add text window ---------------------------------------------
         let text_window = adw::Window::builder()
@@ -504,7 +540,7 @@ impl MainWindow {
         click_controller.connect_released(move |_, _, _, _| {
             qr_window_for_click.hide();
         });
-        fullscreen_drawing.add_controller(click_controller);
+        qr_window.add_controller(click_controller);
 
         let this = Rc::new(Self {
             window,
@@ -539,6 +575,8 @@ impl MainWindow {
             settings_group,
             appearance_row,
             language_row,
+            network_row,
+            network_names: RefCell::new(network_names),
             connection_group,
             address_row,
             port_row,
@@ -621,6 +659,7 @@ impl MainWindow {
         let weak = self.weak();
         settings.connect_activate(move |_, _| {
             if let Some(this) = weak.upgrade() {
+                this.refresh_network_row();
                 this.settings_window.present();
             }
         });
@@ -760,6 +799,29 @@ impl MainWindow {
                 this.apply_appearance();
                 this.save_settings();
             }
+        });
+
+        let this = weak.clone();
+        self.network_row.connect_selected_notify(move |row| {
+            let Some(this) = this.upgrade() else {
+                return;
+            };
+            if this.updating.get() {
+                return;
+            }
+            let index = row.selected() as usize;
+            let name = this
+                .network_names
+                .borrow()
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| "auto".to_string());
+            if this.settings.borrow().network_interface == name {
+                return;
+            }
+            this.settings.borrow_mut().network_interface = name;
+            this.save_settings();
+            this.apply_network_interface();
         });
 
         let this = weak.clone();
@@ -922,6 +984,70 @@ impl MainWindow {
         }
     }
 
+    /// Rebuild the interface list when the settings window opens. Interfaces
+    /// can appear or disappear while the application is running (Wi-Fi,
+    /// Ethernet, USB tethering, VPN).
+    fn refresh_network_row(&self) {
+        let i18n = self.i18n.borrow();
+        let mut labels = vec![i18n.t("network_automatic")];
+        let mut names = vec!["auto".to_string()];
+        for candidate in paths::lan_candidates() {
+            labels.push(candidate.label());
+            names.push(candidate.name);
+        }
+        let selected = self.settings.borrow().network_interface.clone();
+        let index = names.iter().position(|name| *name == selected).unwrap_or(0) as u32;
+        let automatic = index == 0;
+        *self.network_names.borrow_mut() = names;
+        apply_combo(
+            &self.network_row,
+            &labels.iter().map(String::as_str).collect::<Vec<_>>(),
+            index,
+        );
+        // Re-evaluate the automatic choice when the list is refreshed: Wi-Fi
+        // may have appeared or disappeared while the application was running.
+        if automatic {
+            self.apply_network_interface();
+        }
+    }
+
+    /// Point the QR code and the displayed link at another interface without
+    /// restarting the server. The HTTP server listens on 0.0.0.0, so only the
+    /// advertised address changes.
+    fn apply_network_interface(&self) {
+        let Some(server) = &self.server else {
+            return;
+        };
+        let interface = self.settings.borrow().network_interface.clone();
+        let ip = paths::lan_ipv4_for(&interface);
+        let port = server.port;
+        let token = model::lock(&self.model).token.clone();
+        let url = format!("http://{ip}:{port}/t/{token}/");
+        model::lock(&self.model).set_base_url(url.clone());
+        self.refresh_qr(&url);
+        self.address_label.set_text(&url);
+        self.address_row.set_subtitle(&url);
+    }
+
+    fn refresh_qr(&self, url: &str) {
+        match QrMatrix::new(url) {
+            Ok(matrix) => {
+                self.qr_button
+                    .set_child(Some(&qr::drawing_area(matrix.clone(), 208)));
+                let fullscreen = qr::drawing_area(matrix, 560);
+                fullscreen.add_css_class("qr-fullscreen-drawing");
+                fullscreen.set_hexpand(true);
+                fullscreen.set_vexpand(true);
+                self.qr_window.set_child(Some(&fullscreen));
+            }
+            Err(_) => {
+                self.qr_button
+                    .set_child(Some(&gtk::Image::from_icon_name("network-error-symbolic")));
+                self.qr_window.set_child(Some(&gtk::DrawingArea::new()));
+            }
+        }
+    }
+
     fn change_language(&self, language: Language) {
         self.settings.borrow_mut().language = language;
         self.save_settings();
@@ -1066,8 +1192,10 @@ impl MainWindow {
                 .collect::<Vec<_>>(),
             I18n::language_index(self.settings.borrow().language),
         );
+        self.network_row.set_title(&i18n.t("network_interface"));
 
         drop(i18n);
+        self.refresh_network_row();
         self.updating.set(false);
     }
 

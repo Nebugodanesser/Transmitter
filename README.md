@@ -164,6 +164,23 @@ After installing or removing the Nautilus extension, restart Files once with
 
 The local server runs only while the Transmitter window is open.
 
+### Network interface
+
+Transmitter automatically advertises the address of a physical Wi-Fi or
+Ethernet adapter. Docker, VPN and VirtualBox host-only interfaces (`vboxnet*`,
+`tun*`, `wg*`, and similar), loopback and link-local addresses are ignored. A
+`192.168.x.x` address is preferred, and the default route is only a tie-breaker,
+so a VPN tunnel does not win over the local network.
+
+If the computer has several physical adapters, choose the one to advertise in
+**Main menu → Settings → Connection → Network interface**. The QR code and the
+link update immediately; the server keeps running on the same port.
+
+> When Transmitter runs inside a virtual machine, a phone cannot reach the VM's
+> NAT address (usually `10.0.2.15`). Use a **bridged** adapter in the VM settings
+> and select it in Transmitter. A host-only adapter (usually `192.168.56.1`) is
+> visible only to the host and is not reachable from the phone either.
+
 ### On the phone
 
 The page is fully responsive and follows the phone's light or dark appearance.
@@ -236,8 +253,9 @@ Settings are stored in:
 Example:
 
 ```toml
-appearance = "system" # system | light | dark
-language = "system"   # system | en | ru | zh_CN | es | fr | de
+appearance = "system"        # system | light | dark
+language = "system"          # system | en | ru | zh_CN | es | fr | de
+network_interface = "auto"   # auto or an interface name such as "wlp3s0"
 ```
 
 The file is created with owner-only permissions. Desktop language detection

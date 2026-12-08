@@ -77,6 +77,11 @@
     <kudo>ModernToolkit</kudo>
   </kudos>
   <releases>
+    <release version="1.0.1" date="2026-12-08" type="stable">
+      <description>
+        <p>Choose the local network interface more reliably: Wi-Fi and Ethernet are preferred over VPN tunnels and VirtualBox host-only adapters. The interface can also be selected manually in Settings.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-08" type="stable">
       <description>
         <p>First release: QR-based local file and text sharing in both directions, a responsive light/dark web page, six interface languages, and Nautilus integration.</p>

@@ -81,6 +81,8 @@ language_french = "Français"
 language_german = "Deutsch"
 
 group_connection = "Подключение"
+network_interface = "Сетевой интерфейс"
+network_automatic = "Автоматически"
 server_address = "Локальный адрес"
 server_page = "Веб-страница"
 server_open = "Открыть в браузере"

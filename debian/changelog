@@ -1,3 +1,12 @@
+transmitter (1.0.1) unstable; urgency=medium
+
+  * Prefer Wi-Fi and Ethernet over VPN tunnels and VirtualBox host-only
+    interfaces when choosing the address for the QR code.
+  * Add a manual network interface choice in Settings; changing it updates the
+    QR code and link without restarting the server.
+
+ -- Nebugodanesser <nebugodanesser@users.noreply.github.com>  Tue, 08 Dec 2026 18:30:00 +0000
+
 transmitter (1.0.0) unstable; urgency=medium
 
   * Initial release.

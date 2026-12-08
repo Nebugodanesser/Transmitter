@@ -81,6 +81,8 @@ language_french = "Français"
 language_german = "Deutsch"
 
 group_connection = "Connection"
+network_interface = "Network interface"
+network_automatic = "Automatic"
 server_address = "Local address"
 server_page = "Web page"
 server_open = "Open in browser"

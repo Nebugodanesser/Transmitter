@@ -33,6 +33,9 @@ pub enum Language {
 pub struct Settings {
     pub appearance: Appearance,
     pub language: Language,
+    /// `"auto"` or an interface name such as `"wlp3s0"`. The manual choice is
+    /// useful when a machine has several physical or virtual adapters.
+    pub network_interface: String,
 }
 
 impl Default for Settings {
@@ -40,6 +43,7 @@ impl Default for Settings {
         Self {
             appearance: Appearance::System,
             language: Language::System,
+            network_interface: "auto".to_string(),
         }
     }
 }
@@ -80,6 +84,7 @@ mod tests {
         let settings: Settings = toml::from_str("").unwrap();
         assert_eq!(settings.appearance, Appearance::System);
         assert_eq!(settings.language, Language::System);
+        assert_eq!(settings.network_interface, "auto");
     }
 
     #[test]
@@ -87,11 +92,13 @@ mod tests {
         let settings = Settings {
             appearance: Appearance::Dark,
             language: Language::Fr,
+            network_interface: "wlp3s0".to_string(),
         };
         let text = toml::to_string(&settings).unwrap();
         let parsed: Settings = toml::from_str(&text).unwrap();
         assert_eq!(parsed.appearance, Appearance::Dark);
         assert_eq!(parsed.language, Language::Fr);
+        assert_eq!(parsed.network_interface, "wlp3s0");
     }
 
     #[test]
