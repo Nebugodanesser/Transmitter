@@ -65,7 +65,7 @@ done
 %{_datadir}/metainfo/%{app_id}.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/%{app_id}.svg
 %{_datadir}/nautilus-python/extensions/transmitter.py
-%{_datadir}/nautilus/scripts/Send via QR
+"%{_datadir}/nautilus/scripts/Send via QR"
 %dir %{_datadir}/transmitter
 %dir %{_datadir}/transmitter/locales
 %{_datadir}/transmitter/locales/*.toml
