@@ -327,7 +327,8 @@ make rpm
 ```
 
 The RPM is written to `dist/x86_64/`. `make rpm` creates a source tarball and a
-vendored-crate tarball in `dist/`, so the build does not need network access.
+vendored-crate tarball in `dist/`; the first `cargo vendor` step may need
+network access, but `rpmbuild` itself runs offline.
 
 The desktop file, AppStream metadata, icon, Nautilus integration, and
 translations are installed by `make install` and are also listed in
