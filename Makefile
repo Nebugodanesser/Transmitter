@@ -10,8 +10,11 @@ NAUTILUSSCRIPTSDIR ?= $(DATADIR)/nautilus/scripts
 
 APP_ID := io.github.nebugodanesser.Transmitter
 BINARY := target/release/transmitter
+VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+DISTDIR ?= dist
+RPMBUILD ?= rpmbuild
 
-.PHONY: all build test run install uninstall deb clean
+.PHONY: all build test run install uninstall deb rpm rpm-vendor clean
 
 all: build
 
@@ -26,6 +29,24 @@ run: build
 
 deb: build
 	cargo deb
+
+$(DISTDIR)/transmitter-$(VERSION)-vendor.tar.gz:
+	@mkdir -p $(DISTDIR)
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+		git archive HEAD | tar -x -C "$$tmp" && \
+		(cd "$$tmp" && cargo vendor --locked vendor >/dev/null) && \
+		tar -czf "$@" -C "$$tmp" vendor
+
+rpm-vendor: $(DISTDIR)/transmitter-$(VERSION)-vendor.tar.gz
+
+rpm: rpm-vendor
+	@mkdir -p $(DISTDIR)
+	git archive --prefix=Transmitter-$(VERSION)/ HEAD | gzip -9 > $(DISTDIR)/Transmitter-$(VERSION).tar.gz
+	$(RPMBUILD) -bb \
+		--define "_sourcedir $(CURDIR)/$(DISTDIR)" \
+		--define "_srcrpmdir $(CURDIR)/$(DISTDIR)" \
+		--define "_rpmdir $(CURDIR)/$(DISTDIR)" \
+		transmitter.spec
 
 install:
 	@test -x $(BINARY) || { echo "error: $(BINARY) not found; run 'make build' first" >&2; exit 1; }

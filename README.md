@@ -40,7 +40,7 @@ text straight to the computer clipboard — no app is needed on the phone.
 ## Requirements
 
 Transmitter is supported on Debian 12, Debian 13, Ubuntu 22.04, Ubuntu 24.04,
-and Ubuntu 26.04.
+Ubuntu 26.04, and Fedora 45.
 
 ### Runtime
 
@@ -82,12 +82,18 @@ sudo apt install -y python3-nautilus
 > by this project. The same instructions apply to Debian 12/13 and Ubuntu
 > 22.04/24.04/26.04.
 
-### Fedora
+### Fedora 45
 
 ```bash
 sudo dnf install gcc pkg-config gtk4-devel libadwaita-devel wl-clipboard
 # optional Nautilus integration
 sudo dnf install nautilus-python
+```
+
+A ready-to-install RPM is attached to the latest GitHub release:
+
+```bash
+sudo dnf install ./transmitter-1.0.1-1.fc45.x86_64.rpm
 ```
 
 ### Arch Linux
@@ -144,6 +150,19 @@ Uninstall with:
 ```bash
 sudo make uninstall
 ```
+
+### Fedora 45 RPM
+
+On Fedora 45 the package attached to the latest release can be installed
+directly:
+
+```bash
+sudo dnf install ./transmitter-1.0.1-1.fc45.x86_64.rpm
+```
+
+The RPM installs the same files under `/usr` and pulls in GTK 4, libadwaita,
+and `wl-clipboard`. The Nautilus extension is included; install
+`nautilus-python` to enable its context-menu item.
 
 After installing or removing the Nautilus extension, restart Files once with
 `nautilus -q` (or log out and back in).
@@ -300,17 +319,34 @@ cargo install cargo-deb
 make deb
 ```
 
+A Fedora RPM can be built with `rpm-build`:
+
+```bash
+sudo dnf install rpm-build cargo rust gcc pkg-config gtk4-devel libadwaita-devel
+make rpm
+```
+
+The RPM is written to `dist/x86_64/`. `make rpm` creates a source tarball and a
+vendored-crate tarball in `dist/`, so the build does not need network access.
+
 The desktop file, AppStream metadata, icon, Nautilus integration, and
 translations are installed by `make install` and are also listed in
 `[package.metadata.deb]` in `Cargo.toml`. The `.deb` installs the Nautilus
 Python extension into `/usr/share/nautilus-python/extensions/` and the fallback
 script into `/usr/share/nautilus/scripts/`. It declares `python3-nautilus` as a
-recommended dependency, which `apt` installs by default. Release artifacts are
-attached to [GitHub releases](https://github.com/Nebugodanesser/Transmitter/releases)
+recommended dependency, which `apt` installs by default. The RPM installs the
+same files and declares `nautilus-python` as a weak dependency. Release
+artifacts are attached to
+[GitHub releases](https://github.com/Nebugodanesser/Transmitter/releases)
 when a release is published:
 
 ```bash
-sudo apt install ./transmitter_1.0.0-1_amd64.deb
+# Debian / Ubuntu
+sudo apt install ./transmitter_1.0.1-1_amd64.deb
+
+# Fedora 45
+sudo dnf install ./transmitter-1.0.1-1.fc45.x86_64.rpm
+
 nautilus -q   # restart Files so the new menu item is loaded
 ```
 
